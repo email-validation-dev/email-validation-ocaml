@@ -3,6 +3,14 @@
 All notable changes to the OCaml SDK. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the version follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-30
+
+### Changed
+
+- The README's first bulk example waits for the job, saves the results and stops with an error when the job did not
+  complete. It also shows how dune builds the release beside your program. Only the version number changes in the
+  code.
+
 ## [1.0.1] - 2026-12-30
 
 ### Changed

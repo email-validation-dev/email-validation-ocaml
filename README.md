@@ -13,16 +13,22 @@ Documentation: https://email-validation.org/docs/sdks/ocaml/
 
 ## Install
 
-Let opam install it from the repository (not tried with opam itself yet):
+Get the release beside your program, where dune builds the two together:
 
 ```sh
-opam pin add email_validation "git+https://github.com/email-validation-dev/email-validation-ocaml.git#v1.0.1"
+git clone --depth 1 --branch v1.0.2 https://github.com/email-validation-dev/email-validation-ocaml.git
 ```
 
 Then depend on the library in your `dune` file:
 
 ```dune
 (executable (name app) (libraries email_validation))
+```
+
+opam can install the library from the same address instead (not tried with opam itself yet):
+
+```sh
+opam pin add email_validation "git+https://github.com/email-validation-dev/email-validation-ocaml.git#v1.0.2"
 ```
 
 ## Quick start
@@ -111,9 +117,17 @@ let () =
 let () =
   let module Bulk = Email_validation.Bulk in
   let client = Email_validation.create (Sys.getenv "EV_API_KEY") in
-  (* from a list (sent as JSON) *)
-  let job = Bulk.create client (Bulk.Emails [ "accepted@sandbox.email-validation.org"; "no_mailbox@sandbox.email-validation.org" ]) in
-  print_endline job.id
+  let job = Bulk.create client (Bulk.Emails [ "accepted@sandbox.email-validation.org"; "catch_all@sandbox.email-validation.org" ]) in
+  let job = Bulk.wait ~on_progress:(fun j -> Printf.printf "%s %d\n" j.job_status j.processed) client job.id in
+  match (job.job_status, job.error_code) with
+  | "completed", _ ->
+      (* all rows, to a file, resumed after an interruption: mail only the rows whose ev_action is "send" *)
+      let bytes = Bulk.download client job.id "results.csv" in
+      Printf.printf "%d bytes in results.csv\n" bytes
+  | status, code ->
+      (* failed, cancelled or expired; or still ready: it could not start, e.g. insufficient_credits
+         (buy credits, then start that job) *)
+      failwith (Printf.sprintf "job %s: %s (%s)" job.id status (Option.value ~default:"-" code))
 ```
 
 Each example creates one job: copy one of them, not several (every `create` is a new job, and a job that starts uses

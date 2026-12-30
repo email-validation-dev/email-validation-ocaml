@@ -1,7 +1,7 @@
 (* The API's vocabulary: closed lists the SDK knows today. Values are plain strings, so a value the SDK does not know
    yet (a new reason or provider) is kept exactly as the API sent it. *)
 
-let sdk_version = "1.0.1"
+let sdk_version = "1.0.2"
 let default_base_url = "https://api.email-validation.org"
 let eu_base_url = "https://api-eu.email-validation.org"
 let sandbox_domain = "sandbox.email-validation.org"
