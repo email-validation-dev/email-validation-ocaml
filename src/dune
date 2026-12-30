@@ -1,0 +1,4 @@
+(library
+ (name email_validation)
+ (public_name email_validation)
+ (libraries unix threads.posix))

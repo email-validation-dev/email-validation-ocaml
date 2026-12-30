@@ -1,0 +1,15 @@
+opam-version: "2.0"
+version: "1.0.1"
+synopsis: "The official OCaml client for the email-validation.org API"
+maintainer: "email-validation.org <support@email-validation.org>"
+authors: "email-validation.org <support@email-validation.org>"
+dev-repo: "git+https://github.com/email-validation-dev/email-validation-ocaml.git"
+license: "MIT"
+homepage: "https://email-validation.org/docs/sdks/ocaml/"
+# Dependencies: the compiler's own libraries only (stdlib, unix, threads); the built-in transport runs the curl tool
+depends: [
+  "ocaml" {>= "5.1"}
+  "dune" {>= "3.0"}
+]
+depexts: [["curl"]]
+build: [["dune" "build" "-p" name "-j" jobs]]

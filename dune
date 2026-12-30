@@ -1,0 +1,6 @@
+; A sequence's left side must be unit.
+
+(env
+ (_
+  (flags
+   (:standard -w +a-4-40-41-42-44-45-70 -strict-sequence))))
