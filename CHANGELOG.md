@@ -3,6 +3,12 @@
 All notable changes to the OCaml SDK. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the version follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-31
+
+### Security
+
+- Security fixes. Please update to 1.0.3.
+
 ## [1.0.2] - 2026-12-30
 
 ### Changed

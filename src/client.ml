@@ -236,15 +236,15 @@ let parse_retry_after ~now (v : string) : int option =
 
 (* ---- errors from answers ---- *)
 
-(* Whether a text holds 12 characters of the key in a row, or a shorter key as a whole: a proxy in front of the API can
-   repeat the request, and with it the key. *)
-let quotes_key c text =
+(* Whether a text holds 12 characters of the key in a row, a shorter key as a whole, or an address (@, or the %40 a URL
+   has for it): a proxy in front of the API can repeat the request, and an error's text ends in logs. *)
+let quotes_request c text =
   let key = Secret.reveal c.api_key in
   let run = min 12 (String.length key) in
   let rec go i = i + run <= String.length key && (contains text (String.sub key i run) || go (i + 1)) in
-  go 0
+  String.contains text '@' || contains text "%40" || go 0
 
-(* A message or request id that quotes the key is left out. *)
+(* A message or request id that quotes the key or an address is left out. *)
 let error_of_answer c ~status ~headers ~body =
   let header_request_id = Transport.header "x-request-id" headers in
   let retry_after = Option.bind (Transport.header "retry-after" headers) (parse_retry_after ~now:(c.clock ())) in
@@ -255,7 +255,7 @@ let error_of_answer c ~status ~headers ~body =
     | Some (Json.Object _ as e) -> (
         match Json.member "code" e with
         | Json.String code when List.mem code Vocabulary.error_codes ->
-            (code, match Json.member "message" e with Json.String m when not (quotes_key c m) -> m | _ -> code)
+            (code, match Json.member "message" e with Json.String m when not (quotes_request c m) -> m | _ -> code)
         | _ -> ("unexpected_response", Printf.sprintf "Unexpected HTTP %d from the API." status))
     | _ -> ("unexpected_response", Printf.sprintf "Unexpected HTTP %d from the API." status)
   in
@@ -263,7 +263,7 @@ let error_of_answer c ~status ~headers ~body =
     match envelope with
     | Some e -> (
         match Json.member "request_id" e with
-        | Json.String r when not (quotes_key c r) -> Some r
+        | Json.String r when not (quotes_request c r) -> Some r
         | _ -> header_request_id)
     | None -> header_request_id
   in
@@ -364,8 +364,8 @@ let perform c ~meth ~path ?(query = []) ?(accept = "application/json") ?(extra_h
       (* a caller's transport that lets an OS error through still fails inside the error family *)
       | exception Unix.Unix_error _ -> No_answer Transport.Connection
       | answer ->
-          (* a header that quotes the key is dropped: a request id goes into errors *)
-          let own = List.filter (fun (_, value) -> not (quotes_key c value)) answer.Transport.headers in
+          (* a header that quotes the key or an address is dropped: it goes into errors *)
+          let own = List.filter (fun (_, value) -> not (quotes_request c value)) answer.Transport.headers in
           let response = { answer with Transport.headers = own } in
           if response.status >= 200 && response.status < 300 && accept = csv then only_csv response;
           if (response.status >= 200 && response.status < 300) || accept_status response.status then

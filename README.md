@@ -16,7 +16,7 @@ Documentation: https://email-validation.org/docs/sdks/ocaml/
 Get the release beside your program, where dune builds the two together:
 
 ```sh
-git clone --depth 1 --branch v1.0.2 https://github.com/email-validation-dev/email-validation-ocaml.git
+git clone --depth 1 --branch v1.0.3 https://github.com/email-validation-dev/email-validation-ocaml.git
 ```
 
 Then depend on the library in your `dune` file:
@@ -28,7 +28,7 @@ Then depend on the library in your `dune` file:
 opam can install the library from the same address instead (not tried with opam itself yet):
 
 ```sh
-opam pin add email_validation "git+https://github.com/email-validation-dev/email-validation-ocaml.git#v1.0.2"
+opam pin add email_validation "git+https://github.com/email-validation-dev/email-validation-ocaml.git#v1.0.3"
 ```
 
 ## Quick start
